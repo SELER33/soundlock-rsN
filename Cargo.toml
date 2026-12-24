@@ -1,8 +1,8 @@
 [package]
 name = "soundlock-rs"
-version = "4.0.0"
+version = "4.0.1"
 edition = "2021"
-license = "MIT"
+license-file = "LICENSE"
 readme = "README.md"
 repository = "https://github.com/SELER33/soundlock-rs"
 description = "Modern lightweight Rust rewrite of Sound Lock with Win32 + Direct2D UI and low-latency WASAPI limiter"

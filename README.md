@@ -95,4 +95,4 @@ soundlock-rs/
 
 本项目为独立编写的开源 Rust 实现，与原版 Sound Lock（3 APPES Ltd.）无隶属关系，仓库不包含任何第三方闭源二进制文件。
 
-本项目基于 [MIT License](LICENSE) 开源。
+本项目基于 [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)（`LicenseRef-MITNC-1.0`，源自 `the-shop/mitnc`）发布。
