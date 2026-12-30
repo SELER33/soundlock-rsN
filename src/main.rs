@@ -38,17 +38,18 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     CreateWindowExW, DefWindowProcW, DestroyIcon, DestroyWindow, DispatchMessageW, FindWindowW,
-    GetMessageW, GetWindowLongPtrW, IsWindowVisible, KillTimer, LoadCursorW, PostMessageW,
-    PostQuitMessage, RegisterClassExW, RegisterWindowMessageW, SendMessageW, SetForegroundWindow,
-    SetTimer, SetWindowPos, SetWindowTextW, ShowWindow, TranslateMessage, CS_HREDRAW, CS_VREDRAW,
-    GWL_EXSTYLE,
-    GWL_STYLE, HICON, HTCAPTION, HWND_NOTOPMOST, HWND_TOPMOST, ICON_BIG, ICON_SMALL, IDC_ARROW,
-    MSG, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SW_HIDE, SW_RESTORE, SW_SHOW, WA_INACTIVE,
-    WM_ACTIVATE, WM_CLOSE, WM_CONTEXTMENU, WM_DESTROY, WM_DPICHANGED, WM_ENDSESSION,
-    WM_ERASEBKGND, WM_HOTKEY, WM_KEYDOWN, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MBUTTONUP,
-    WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_NCLBUTTONDOWN, WM_PAINT, WM_RBUTTONUP,
-    WM_SETICON, WM_SETTINGCHANGE, WM_SIZE, WM_TIMER, WNDCLASSEXW, WS_CAPTION, WS_EX_TOOLWINDOW,
-    WS_EX_TOPMOST, WS_MINIMIZEBOX, WS_OVERLAPPED, WS_POPUP, WS_SYSMENU, WS_THICKFRAME,
+    GetMessageW, GetSystemMetrics, GetWindowLongPtrW, IsWindowVisible, KillTimer, LoadCursorW,
+    LoadImageW, PostMessageW, PostQuitMessage, RegisterClassExW, RegisterWindowMessageW,
+    SendMessageW, SetForegroundWindow, SetTimer, SetWindowPos, SetWindowTextW, ShowWindow,
+    TranslateMessage, CS_HREDRAW, CS_VREDRAW, GWL_EXSTYLE, GWL_STYLE, HICON, HTCAPTION,
+    HWND_NOTOPMOST, HWND_TOPMOST, ICON_BIG, ICON_SMALL, IDC_ARROW, IMAGE_ICON, LR_DEFAULTCOLOR,
+    MSG, SM_CXICON, SM_CXSMICON, SM_CYICON, SM_CYSMICON, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE,
+    SW_HIDE, SW_RESTORE, SW_SHOW, WA_INACTIVE, WM_ACTIVATE, WM_CLOSE, WM_CONTEXTMENU, WM_DESTROY,
+    WM_DPICHANGED, WM_ENDSESSION, WM_ERASEBKGND, WM_HOTKEY, WM_KEYDOWN, WM_LBUTTONDOWN,
+    WM_LBUTTONUP, WM_MBUTTONUP, WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_NCLBUTTONDOWN, WM_PAINT,
+    WM_RBUTTONUP, WM_SETICON, WM_SETTINGCHANGE, WM_SIZE, WM_TIMER, WNDCLASSEXW, WS_CAPTION,
+    WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_MINIMIZEBOX, WS_OVERLAPPED, WS_POPUP, WS_SYSMENU,
+    WS_THICKFRAME,
 };
 
 const WM_APP_SHOW_FLYOUT: u32 = 0x8000 + 2;
@@ -66,7 +67,8 @@ struct AppState {
     factories: D2DFactories,
     flyout_hwnd: HWND,
     settings_hwnd: Option<HWND>,
-    app_icon: HICON,
+    app_icon_big: HICON,
+    app_icon_small: HICON,
     tray: TrayIcon,
     audio: AudioEngineHandle,
     flyout_ui: FlyoutRenderer,
@@ -337,13 +339,13 @@ impl AppState {
                     hwnd,
                     WM_SETICON,
                     WPARAM(ICON_SMALL as usize),
-                    LPARAM(self.app_icon.0 as isize),
+                    LPARAM(self.app_icon_small.0 as isize),
                 );
                 let _ = SendMessageW(
                     hwnd,
                     WM_SETICON,
                     WPARAM(ICON_BIG as usize),
-                    LPARAM(self.app_icon.0 as isize),
+                    LPARAM(self.app_icon_big.0 as isize),
                 );
 
                 self.settings_hwnd = Some(hwnd);
@@ -478,7 +480,27 @@ fn main() {
         return;
     };
     let hinst = unsafe { GetModuleHandleW(None).unwrap_or_default() };
-    let app_icon = create_tray_icon(IconState::Enabled, 32);
+    let (app_icon_big, app_icon_small) = unsafe {
+        let big_w = GetSystemMetrics(SM_CXICON).max(32);
+        let big_h = GetSystemMetrics(SM_CYICON).max(32);
+        let sm_w = GetSystemMetrics(SM_CXSMICON).max(16);
+        let sm_h = GetSystemMetrics(SM_CYSMICON).max(16);
+        let load_res = |w: i32, h: i32| {
+            LoadImageW(
+                hinst,
+                PCWSTR(1usize as *const u16),
+                IMAGE_ICON,
+                w,
+                h,
+                LR_DEFAULTCOLOR,
+            )
+            .ok()
+            .map(|hdl| HICON(hdl.0))
+            .filter(|ic| !ic.is_invalid())
+            .unwrap_or_else(|| create_tray_icon(IconState::Enabled, w.max(h)))
+        };
+        (load_res(big_w, big_h), load_res(sm_w, sm_h))
+    };
 
     unsafe {
         let cursor = LoadCursorW(None, IDC_ARROW).unwrap_or_default();
@@ -488,7 +510,8 @@ fn main() {
             style: CS_HREDRAW | CS_VREDRAW,
             lpfnWndProc: Some(flyout_wndproc),
             hInstance: hinst.into(),
-            hIcon: app_icon,
+            hIcon: app_icon_big,
+            hIconSm: app_icon_small,
             hCursor: cursor,
             lpszClassName: FLYOUT_CLASS,
             ..Default::default()
@@ -500,7 +523,8 @@ fn main() {
             style: CS_HREDRAW | CS_VREDRAW,
             lpfnWndProc: Some(settings_wndproc),
             hInstance: hinst.into(),
-            hIcon: app_icon,
+            hIcon: app_icon_big,
+            hIconSm: app_icon_small,
             hCursor: cursor,
             lpszClassName: SETTINGS_CLASS,
             ..Default::default()
@@ -527,8 +551,11 @@ fn main() {
         Ok(hwnd) => hwnd,
         Err(_) => {
             unsafe {
-                if !app_icon.is_invalid() {
-                    let _ = DestroyIcon(app_icon);
+                if !app_icon_big.is_invalid() {
+                    let _ = DestroyIcon(app_icon_big);
+                }
+                if !app_icon_small.is_invalid() {
+                    let _ = DestroyIcon(app_icon_small);
                 }
                 if let Ok(h) = mutex {
                     let _ = CloseHandle(h);
@@ -563,8 +590,11 @@ fn main() {
         drop(tray);
         unsafe {
             let _ = DestroyWindow(flyout_hwnd);
-            if !app_icon.is_invalid() {
-                let _ = DestroyIcon(app_icon);
+            if !app_icon_big.is_invalid() {
+                let _ = DestroyIcon(app_icon_big);
+            }
+            if !app_icon_small.is_invalid() {
+                let _ = DestroyIcon(app_icon_small);
             }
             if let Ok(h) = mutex {
                 let _ = CloseHandle(h);
@@ -581,7 +611,8 @@ fn main() {
         factories,
         flyout_hwnd,
         settings_hwnd: None,
-        app_icon,
+        app_icon_big,
+        app_icon_small,
         tray,
         audio,
         flyout_ui: FlyoutRenderer::new(),
@@ -623,8 +654,11 @@ fn main() {
                 if let Some(sh) = app.settings_hwnd {
                     let _ = DestroyWindow(sh);
                 }
-                if !app.app_icon.is_invalid() {
-                    let _ = DestroyIcon(app.app_icon);
+                if !app.app_icon_big.is_invalid() {
+                    let _ = DestroyIcon(app.app_icon_big);
+                }
+                if !app.app_icon_small.is_invalid() {
+                    let _ = DestroyIcon(app.app_icon_small);
                 }
             }
             app.audio.shutdown();
