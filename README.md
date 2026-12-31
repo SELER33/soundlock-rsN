@@ -1,6 +1,6 @@
-# SoundLock RS
+# SoundLock RSN (`soundlock-rsN`)
 
-**SoundLock RS** 是一款面向 Windows 10/11 的轻量级音频输出上限限制器，使用 **纯原生 Rust（Win32 + Direct2D + DirectWrite + WASAPI）** 从零编写。
+**SoundLock RSN** 是一款面向 Windows 10/11 的轻量级音频输出上限限制器，使用 **纯原生 Rust（Win32 + Direct2D + DirectWrite + WASAPI）** 从零编写。
 
 项目灵感源自经典的 Sound Lock，针对原版在现代 Windows 下的多项历史痛点进行了底层重构：彻底修复托盘右键菜单不自动消失、高 DPI 模糊、多显示器弹窗错位、手动调音量反炸耳等问题，并新增了**按应用独立限幅（Per-App）**、**立体声联动（Stereo Link）**与**多语言界面（中文 / English / Русский）**。
 
@@ -21,7 +21,7 @@
   - **Per-Monitor V2 高 DPI 自适应** + **多显示器工作区精准定位** + Win11 圆角与深浅色主题自动跟随 + **多语言切换（中文 / English / Русский）**。
   - 严格遵循微软 **KB135788** 规范的托盘右键菜单，点击外部或按 `Esc` 立即消失，无句柄泄漏。
   - 监听外部手动调节系统音量时平滑接管新基准上限，不再中断限幅导致突发炸耳。
-  - COM 回调全程异步非阻塞通信，杜绝跨线程死锁；配置修改即时原子保存至 `%APPDATA%\SoundLockRS\config.ini`。
+  - COM 回调全程异步非阻塞通信，杜绝跨线程死锁；配置修改即时原子保存至 `%APPDATA%\SoundLockRSN\config.ini`。
 
 ---
 
@@ -56,16 +56,16 @@ cargo test
 cargo build --release
 ```
 
-编译产物位于 `target\release\soundlock-rs.exe`。
+编译产物位于 `target\release\soundlock-rsN.exe`。
 
 ---
 
 ## 项目结构
 
 ```text
-soundlock-rs/
+soundlock-rsN/
 ├── app.manifest            # PerMonitorV2 高 DPI 与 Common Controls v6 清单
-├── build.rs                # MSVC 链接期嵌入清单脚本
+├── build.rs                # MSVC 链接期嵌入清单与多尺寸 PE 程序图标脚本
 ├── Cargo.toml              # 依赖与体积/LTO 优化配置
 └── src/
     ├── main.rs             # 入口、单实例唤醒、全局快捷键、Win32 消息循环
@@ -87,7 +87,7 @@ soundlock-rs/
 ## 原理与局限性说明
 
 - **响应式限幅而非音频流内联 DSP**：本软件通过读取 WASAPI `IAudioMeterInformation` 峰值并调节系统/会话音量实现限幅。由于 Windows 共享模式音频引擎以约 **10ms** 为周期处理音频缓冲，突发巨响最开头的约 10ms 瞬态前沿仍会先播出后才被压低。如果需要 0 穿透的真前瞻砖墙限制器（Lookahead Brickwall Limiter），建议使用 Equalizer APO 等音频处理对象（APO）方案。
-- **强制结束进程时的音量状态**：正常退出或系统注销/关机时软件会同步恢复原始音量；若在**主音量/分声道模式**下被任务管理器强制终止或异常断电，音量会暂时停留在当时的压低值，但软件会在开始压限时将原始基准持久化到 `%APPDATA%\SoundLockRS\restore.state`（恢复正常或退出时自动清除），**下次重新启动本软件时会自动检测并还原上次的原始音量**，不会把被压低的值误当成新基准（使用**按应用限幅 Per-App** 模式则完全不影响系统主音量）。
+- **强制结束进程时的音量状态**：正常退出或系统注销/关机时软件会同步恢复原始音量；若在**主音量/分声道模式**下被任务管理器强制终止或异常断电，音量会暂时停留在当时的压低值，但软件会在开始压限时将原始基准持久化到 `%APPDATA%\SoundLockRSN\restore.state`（恢复正常或退出时自动清除），**下次重新启动本软件时会自动检测并还原上次的原始音量**，不会把被压低的值误当成新基准（使用**按应用限幅 Per-App** 模式则完全不影响系统主音量）。
 
 ---
 

@@ -32,7 +32,7 @@ fn main() {
     }
 }
 
-/// Renders the SoundLock RS green limiter-badge icon (matching `IconState::Enabled`
+/// Renders the SoundLock RSN green limiter-badge icon (matching `IconState::Enabled`
 /// in `src/icon.rs`) as straight-alpha RGBA8 pixels (top-down row order) with 4x4 SSAA.
 fn render_icon_rgba(size: u32) -> Vec<u8> {
     let w = size as usize;

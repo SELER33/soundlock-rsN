@@ -21,8 +21,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "soundlock-rs"
-version = "4.0.2"
+name = "soundlock-rsN"
+version = "5.0.0"
 dependencies = [
  "windows",
  "windows-core",

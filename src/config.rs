@@ -107,12 +107,21 @@ impl AppConfig {
         let base = std::env::var_os("APPDATA")
             .map(PathBuf::from)
             .unwrap_or_else(|| PathBuf::from("."));
+        base.join("SoundLockRSN").join("config.ini")
+    }
+
+    fn legacy_config_path() -> PathBuf {
+        let base = std::env::var_os("APPDATA")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| PathBuf::from("."));
         base.join("SoundLockRS").join("config.ini")
     }
 
     pub fn load() -> Self {
         let path = Self::config_path();
-        let Ok(content) = fs::read_to_string(&path) else {
+        let Ok(content) = fs::read_to_string(&path)
+            .or_else(|_| fs::read_to_string(Self::legacy_config_path()))
+        else {
             return Self::default();
         };
         let mut cfg = Self::default();
@@ -184,7 +193,7 @@ impl AppConfig {
             let _ = fs::create_dir_all(parent);
         }
         let body = format!(
-            "# SoundLock RS Configuration\n\
+            "# SoundLock RSN Configuration\n\
              threshold_percent={}\n\
              mode={}\n\
              device_id={}\n\
@@ -276,7 +285,8 @@ pub fn to_wide(s: &str) -> Vec<u16> {
 }
 
 const RUN_SUBKEY: &str = "Software\\Microsoft\\Windows\\CurrentVersion\\Run";
-const RUN_VALUE: &str = "SoundLockRS";
+const RUN_VALUE: &str = "SoundLockRSN";
+const LEGACY_RUN_VALUE: &str = "SoundLockRS";
 
 pub fn is_autostart_enabled() -> bool {
     let subkey = to_wide(RUN_SUBKEY);
@@ -337,8 +347,12 @@ pub fn set_autostart(enable: bool) -> bool {
             let quoted = format!("\"{}\"", exe_path);
             let wide = to_wide(&quoted);
             let bytes = std::slice::from_raw_parts(wide.as_ptr() as *const u8, wide.len() * 2);
+            let legacy = to_wide(LEGACY_RUN_VALUE);
+            let _ = RegDeleteValueW(hkey, PCWSTR(legacy.as_ptr()));
             RegSetValueExW(hkey, PCWSTR(value.as_ptr()), 0, REG_SZ, Some(bytes)) == ERROR_SUCCESS
         } else {
+            let legacy = to_wide(LEGACY_RUN_VALUE);
+            let _ = RegDeleteValueW(hkey, PCWSTR(legacy.as_ptr()));
             let err = RegDeleteValueW(hkey, PCWSTR(value.as_ptr()));
             err == ERROR_SUCCESS || err.0 == 2 // ERROR_FILE_NOT_FOUND
         }
@@ -399,7 +413,7 @@ impl RestoreState {
         let base = std::env::var_os("APPDATA")
             .map(PathBuf::from)
             .unwrap_or_else(|| PathBuf::from("."));
-        base.join("SoundLockRS").join("restore.state")
+        base.join("SoundLockRSN").join("restore.state")
     }
 
     pub fn serialize(&self) -> String {

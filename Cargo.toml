@@ -1,10 +1,10 @@
 [package]
-name = "soundlock-rs"
-version = "4.0.2"
+name = "soundlock-rsN"
+version = "5.0.0"
 edition = "2021"
 license-file = "LICENSE"
 readme = "README.md"
-repository = "https://github.com/SELER33/soundlock-rs"
+repository = "https://github.com/SELER33/soundlock-rsN"
 description = "Modern lightweight Rust rewrite of Sound Lock with Win32 + Direct2D UI and low-latency WASAPI limiter"
 
 [dependencies]

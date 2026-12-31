@@ -145,7 +145,7 @@ impl AudioEngineHandle {
         let hwnd_raw = ui_hwnd.0 as isize;
 
         let join = thread::Builder::new()
-            .name("soundlock-audio".to_string())
+            .name("soundlock-rsN-audio".to_string())
             .spawn(move || {
                 run_audio_thread(
                     initial_config,

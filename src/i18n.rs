@@ -133,8 +133,8 @@ static ZH_CN: Strings = Strings {
     per_channel: "独立声道",
     active_apps: "{} 个活跃应用",
 
-    settings_window_title: "SoundLock RS - 设置",
-    settings_banner_title: "SoundLock RS 高级设置",
+    settings_window_title: "SoundLock RSN - 设置",
+    settings_banner_title: "SoundLock RSN 高级设置",
     settings_banner_subtitle: "所有修改即时生效并自动保存 · 按 Esc 关闭",
     section_output_device: "输出设备",
     section_limiter_mode: "限幅模式",
@@ -190,10 +190,10 @@ static ZH_CN: Strings = Strings {
     tray_device_default_tag: "[默认]",
     tray_always_on_top: "常驻桌面 (置顶)",
     tray_settings: "高级设置...",
-    tray_exit: "退出 SoundLock RS",
-    tooltip_limiting: "SoundLock RS - 限幅中 (-{} dB) | 上限 {}% ({} dB) [{}]",
-    tooltip_enabled: "SoundLock RS - 已启用 ({}% / {} dB) [{}]",
-    tooltip_paused: "SoundLock RS - 已暂停 ({}%) [{}]",
+    tray_exit: "退出 SoundLock RSN",
+    tooltip_limiting: "SoundLock RSN - 限幅中 (-{} dB) | 上限 {}% ({} dB) [{}]",
+    tooltip_enabled: "SoundLock RSN - 已启用 ({}% / {} dB) [{}]",
+    tooltip_paused: "SoundLock RSN - 已暂停 ({}%) [{}]",
 };
 
 static EN_US: Strings = Strings {
@@ -214,8 +214,8 @@ static EN_US: Strings = Strings {
     per_channel: "Per-Channel",
     active_apps: "{} active apps",
 
-    settings_window_title: "SoundLock RS - Settings",
-    settings_banner_title: "SoundLock RS Settings",
+    settings_window_title: "SoundLock RSN - Settings",
+    settings_banner_title: "SoundLock RSN Settings",
     settings_banner_subtitle: "Changes apply instantly and save automatically · Press Esc to close",
     section_output_device: "Output Device",
     section_limiter_mode: "Limiter Mode",
@@ -271,10 +271,10 @@ static EN_US: Strings = Strings {
     tray_device_default_tag: "[Default]",
     tray_always_on_top: "Always on Top",
     tray_settings: "Settings...",
-    tray_exit: "Exit SoundLock RS",
-    tooltip_limiting: "SoundLock RS - Limiting (-{} dB) | Limit {}% ({} dB) [{}]",
-    tooltip_enabled: "SoundLock RS - Enabled ({}% / {} dB) [{}]",
-    tooltip_paused: "SoundLock RS - Paused ({}%) [{}]",
+    tray_exit: "Exit SoundLock RSN",
+    tooltip_limiting: "SoundLock RSN - Limiting (-{} dB) | Limit {}% ({} dB) [{}]",
+    tooltip_enabled: "SoundLock RSN - Enabled ({}% / {} dB) [{}]",
+    tooltip_paused: "SoundLock RSN - Paused ({}%) [{}]",
 };
 
 static RU_RU: Strings = Strings {
@@ -295,8 +295,8 @@ static RU_RU: Strings = Strings {
     per_channel: "По каналам",
     active_apps: "{} активн.",
 
-    settings_window_title: "SoundLock RS - Настройки",
-    settings_banner_title: "Настройки SoundLock RS",
+    settings_window_title: "SoundLock RSN - Настройки",
+    settings_banner_title: "Настройки SoundLock RSN",
     settings_banner_subtitle: "Изменения применяются сразу и сохраняются · Esc — закрыть",
     section_output_device: "Устройство вывода",
     section_limiter_mode: "Режим ограничения",
@@ -352,10 +352,10 @@ static RU_RU: Strings = Strings {
     tray_device_default_tag: "[По умолч.]",
     tray_always_on_top: "Поверх всех окон",
     tray_settings: "Настройки...",
-    tray_exit: "Выход SoundLock RS",
-    tooltip_limiting: "SoundLock RS - Ограничение (-{} dB) | Порог {}% ({} dB) [{}]",
-    tooltip_enabled: "SoundLock RS - Включено ({}% / {} dB) [{}]",
-    tooltip_paused: "SoundLock RS - Пауза ({}%) [{}]",
+    tray_exit: "Выход SoundLock RSN",
+    tooltip_limiting: "SoundLock RSN - Ограничение (-{} dB) | Порог {}% ({} dB) [{}]",
+    tooltip_enabled: "SoundLock RSN - Включено ({}% / {} dB) [{}]",
+    tooltip_paused: "SoundLock RSN - Пауза ({}%) [{}]",
 };
 
 pub fn strings(lang: Language) -> &'static Strings {

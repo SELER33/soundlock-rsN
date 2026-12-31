@@ -77,7 +77,7 @@ impl TrayIcon {
     }
 
     pub fn add(&mut self) {
-        let mut nid = self.build_nid(self.current_state, "SoundLock RS");
+        let mut nid = self.build_nid(self.current_state, "SoundLock RSN");
         unsafe {
             if Shell_NotifyIconW(NIM_ADD, &nid).as_bool() {
                 self.added = true;

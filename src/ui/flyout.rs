@@ -242,7 +242,7 @@ impl FlyoutRenderer {
             draw_text(
                 rt,
                 &factories.fmt_title,
-                "SoundLock RS",
+                "SoundLock RSN",
                 DipRect::new(34.0, 10.0, FLYOUT_WIDTH_DIP - 146.0, 26.0),
                 palette.text_primary,
                 DWRITE_TEXT_ALIGNMENT_LEADING,

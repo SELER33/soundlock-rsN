@@ -59,8 +59,8 @@ const TIMER_FLYOUT_UI: usize = 1;
 const TIMER_SETTINGS_UI: usize = 2;
 const HOTKEY_TOGGLE_ID: i32 = 1;
 
-const FLYOUT_CLASS: PCWSTR = w!("SoundLockRS_Flyout");
-const SETTINGS_CLASS: PCWSTR = w!("SoundLockRS_Settings");
+const FLYOUT_CLASS: PCWSTR = w!("SoundLockRSN_Flyout");
+const SETTINGS_CLASS: PCWSTR = w!("SoundLockRSN_Settings");
 
 struct AppState {
     config: AppConfig,
@@ -455,7 +455,7 @@ fn main() {
     }
 
     // Single-instance check (Local\ avoids cross-session permission issues)
-    let mutex = unsafe { CreateMutexW(None, false, w!("Local\\SoundLockRS_SingleInstance_v2")) };
+    let mutex = unsafe { CreateMutexW(None, false, w!("Local\\SoundLockRSN_SingleInstance_v2")) };
     if unsafe { GetLastError() } == ERROR_ALREADY_EXISTS {
         unsafe {
             if let Ok(existing) = FindWindowW(FLYOUT_CLASS, PCWSTR::null()) {
@@ -536,7 +536,7 @@ fn main() {
         CreateWindowExW(
             WS_EX_TOOLWINDOW | WS_EX_TOPMOST,
             FLYOUT_CLASS,
-            w!("SoundLock RS"),
+            w!("SoundLock RSN"),
             WS_POPUP,
             0,
             0,
